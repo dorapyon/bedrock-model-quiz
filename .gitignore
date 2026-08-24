@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# 仮想環境
+.venv/
+
+# 環境変数(実ファイルはコミットしない、.env.exampleのみ公開)
+.env
+
+# Claude Code / エディタ設定
+.claude/
+.vscode/
+.idea/
+
+# OS
+.DS_Store

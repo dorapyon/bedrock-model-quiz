@@ -1,0 +1,180 @@
+# Bedrockモデル当てクイズ: モデルカタログ
+# pricing の値はすべて概算値・要検証（2026年時点のBedrock料金ページで要再確認）
+
+# quiz_master_modelとdefault_answer_model_setは、実際にこのbedrock-quizプロファイルで
+# converse呼び出しが通ることを個別に疎通確認済みのモデルIDのみを採用している。
+# (2026-08-17 時点で確認: claude-3-haiku・cohere系はアクセス不可/レガシー、
+#  一部Anthropic/Metaモデルはon-demand非対応のためinference profile ID(us.*)が必要)
+# 追加6モデル(claude-opus-5/claude-sonnet-5/gpt-5.6-sol/terra/luna/nova-2-lite)は
+# 2026-08-17時点でメインセッションがconverse呼び出し疎通確認済み。pricingは公開料金
+# ページ未確認のため推定値（要検証）。
+# claude-sonnet-4-5は同シリーズの最新版(claude-sonnet-5)採用に伴い削除。
+# Global Cross-Region対応モデルはより安価なglobal.*プロファイルに切り替え済み
+# (2026-08-24)。Metaや一部モデルはglobal.*プロファイル非対応のためus.*/
+# プレフィックスなしのまま。
+# Nova系は2026-08-17時点で追加調査済み: Sonicは音声専用モデルでConverse
+# (テキストChat) APIが非対応のため採用不可。Premierはこのアカウントでは
+# レガシー扱いでアクセス拒否（on-demand不可・inference profile経由でも拒否）
+# のため採用不可。Lite/Micro/Proはon-demandで疎通確認済みだが、Liteは
+# 新世代のnova-2-lite採用により旧世代(nova-lite-v1:0)は同一シリーズの
+# 古いモデルとして不採用。
+#
+# models: 以下の記述順がそのままフロントエンドのモデル一覧表示順になる
+# (静的アセット側は insertion order をそのまま使う実装のため)。
+# ベンダーごとにグループ化し、各ベンダー内は tier の小さい順に並べている。
+quiz_master_model: "amazon.nova-micro-v1:0"
+
+default_answer_model_set:
+  - global.anthropic.claude-haiku-4-5-20251001-v1:0
+  - global.anthropic.claude-sonnet-5
+  - global.anthropic.claude-opus-5
+  - openai.gpt-oss-120b-1:0
+  - global.openai.gpt-5.6-sol
+  - global.openai.gpt-5.6-terra
+  - global.openai.gpt-5.6-luna
+  - global.amazon.nova-2-lite-v1:0
+  - amazon.nova-pro-v1:0
+  - us.meta.llama3-3-70b-instruct-v1:0
+  - mistral.mistral-large-3-675b-instruct
+  - deepseek.v3.2
+  - qwen.qwen3-32b-v1:0
+
+models:
+  # --- Anthropic (Claude): Haiku < Sonnet < Opus ---
+  global.anthropic.claude-haiku-4-5-20251001-v1:0:
+    display_name: "Claude Haiku 4.5"
+    vendor: "Anthropic"
+    pricing:
+      # 2026-08-24 AWS Bedrock公式料金ページで確認(Global Cross-Region標準ティア:
+      # $1.00/$5.00 per 1M tokens)。global.*プロファイルはconverse呼び出し
+      # 疎通確認済み(2026-08-24)。
+      input_per_1m_usd: 1.0
+      output_per_1m_usd: 5.0
+
+  global.anthropic.claude-sonnet-5:
+    display_name: "Claude Sonnet 5"
+    vendor: "Anthropic"
+    pricing:
+      # 2026-08-24 AWS Bedrock公式料金ページで確認(Global Cross-Region標準ティア:
+      # $2.00/$10.00 per 1M tokens)。global.*プロファイルはconverse呼び出し
+      # 疎通確認済み(2026-08-24)。
+      input_per_1m_usd: 2.0
+      output_per_1m_usd: 10.0
+
+  global.anthropic.claude-opus-5:
+    display_name: "Claude Opus 5"
+    vendor: "Anthropic"
+    pricing:
+      # 2026-08-24 AWS Bedrock公式料金ページで確認(Global Cross-Region標準ティア:
+      # $5.00/$25.00 per 1M tokens)。global.*プロファイルはconverse呼び出し
+      # 疎通確認済み(2026-08-24)。
+      input_per_1m_usd: 5.0
+      output_per_1m_usd: 25.0
+
+  # --- OpenAI: GPT-OSS(オープンウェイト) → GPT-5.6 Sol/Terra/Luna ---
+  openai.gpt-oss-120b-1:0:
+    display_name: "GPT-OSS 120B"
+    vendor: "OpenAI"
+    pricing:
+      # 2026-08-24 AWS Bedrock公式料金ページで確認(us-east-1, 標準ティア:
+      # $0.15/$0.60 per 1M tokens)。従来の推定値がそのまま実測と一致していた。
+      input_per_1m_usd: 0.15
+      output_per_1m_usd: 0.6
+
+  global.openai.gpt-5.6-sol:
+    display_name: "GPT-5.6 Sol"
+    vendor: "OpenAI"
+    pricing:
+      # 2026-08-24 AWS Bedrock公式モデルページで確認(短コンテキスト帯、Global
+      # Cross-Region標準ティア: $5.00/$30.00 per 1M tokens)。global.*プロファイルは
+      # converse呼び出し疎通確認済み(2026-08-24)。
+      input_per_1m_usd: 5.0
+      output_per_1m_usd: 30.0
+
+  global.openai.gpt-5.6-terra:
+    display_name: "GPT-5.6 Terra"
+    vendor: "OpenAI"
+    pricing:
+      # 2026-08-24 AWS Bedrock公式モデルページで確認(短コンテキスト帯、Global
+      # Cross-Region標準ティア: $2.00/$12.00 per 1M tokens)。global.*プロファイルは
+      # converse呼び出し疎通確認済み(2026-08-24)。
+      input_per_1m_usd: 2.0
+      output_per_1m_usd: 12.0
+
+  global.openai.gpt-5.6-luna:
+    display_name: "GPT-5.6 Luna"
+    vendor: "OpenAI"
+    pricing:
+      # 2026-08-24 AWS Bedrock公式モデルページで確認(短コンテキスト帯、Global
+      # Cross-Region標準ティア: $0.20/$1.20 per 1M tokens)。sol/terra/lunaは同一料金
+      # ではなく、この3モデルの中では大きく価格差がある(sol>terra>>luna)。
+      # global.*プロファイルはconverse呼び出し疎通確認済み(2026-08-24)。
+      input_per_1m_usd: 0.2
+      output_per_1m_usd: 1.2
+
+  # --- Amazon (Nova): Micro < Lite < Pro ---
+  # Nova Microは出題（解説）専用モデル。回答候補には含めないが料金計算には使う
+  amazon.nova-micro-v1:0:
+    display_name: "Amazon Nova Micro"
+    vendor: "Amazon"
+    pricing:
+      # 2026-08-24 AWS Bedrock公式料金ページで確認(us-east-1, Geo Cross-region
+      # inference and in-region区分、Standard Tier: $0.035/$0.14 per 1M tokens)
+      input_per_1m_usd: 0.035
+      output_per_1m_usd: 0.14
+
+  global.amazon.nova-2-lite-v1:0:
+    display_name: "Nova 2 Lite"
+    vendor: "Amazon"
+    pricing:
+      # 2026-08-24 AWS Bedrock公式料金ページで確認(Global Cross-Region標準ティア:
+      # $0.30/$2.50 per 1M tokens)。global.*プロファイルのためGeo区分ではなく
+      # こちらが対応する。converse呼び出し疎通確認済み(2026-08-24)。
+      input_per_1m_usd: 0.3
+      output_per_1m_usd: 2.5
+
+  amazon.nova-pro-v1:0:
+    display_name: "Amazon Nova Pro"
+    vendor: "Amazon"
+    pricing:
+      # 概算値・要検証（既知の公開料金ベース）
+      input_per_1m_usd: 0.8
+      output_per_1m_usd: 3.2
+
+  # --- Meta ---
+  us.meta.llama3-3-70b-instruct-v1:0:
+    display_name: "Llama 3.3 70B Instruct"
+    vendor: "Meta"
+    pricing:
+      # 2026-08-24 AWS Bedrock公式料金ページで確認(us-east-1: $0.72/$0.72 per 1M
+      # tokens。MetaモデルはGeo/Global区分の記載がなくリージョン単位の単一料金)
+      input_per_1m_usd: 0.72
+      output_per_1m_usd: 0.72
+
+  # --- Mistral AI ---
+  mistral.mistral-large-3-675b-instruct:
+    display_name: "Mistral Large 3 (675B)"
+    vendor: "Mistral AI"
+    pricing:
+      # 2026-08-24 公開料金ソースで確認($0.50/$1.50 per 1M tokens, US East)
+      input_per_1m_usd: 0.5
+      output_per_1m_usd: 1.5
+
+  # --- DeepSeek ---
+  deepseek.v3.2:
+    display_name: "DeepSeek V3.2"
+    vendor: "DeepSeek"
+    pricing:
+      # 2026-08-24 公開料金ソースで確認($0.62/$1.85 per 1M tokens, US East)
+      input_per_1m_usd: 0.62
+      output_per_1m_usd: 1.85
+
+  # --- Alibaba (Qwen) ---
+  qwen.qwen3-32b-v1:0:
+    display_name: "Qwen3 32B"
+    vendor: "Alibaba (Qwen)"
+    pricing:
+      # 2026-08-24 AWS Bedrock公式料金ページで確認(us-east-1, 標準ティア:
+      # $0.15/$0.60 per 1M tokens)
+      input_per_1m_usd: 0.15
+      output_per_1m_usd: 0.6

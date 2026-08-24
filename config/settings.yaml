@@ -1,0 +1,7 @@
+parallel:
+  max_concurrency: 8
+  # Claude Opus 5がコーディング/倫理ジレンマ系のお題で54-56秒要することを実測確認したため90秒に延長
+  per_model_timeout_seconds: 90
+quiz:
+  num_answer_models_per_round: 4
+  min_successful_models: 2

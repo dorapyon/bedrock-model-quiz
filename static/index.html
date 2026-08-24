@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>モデル当てクイズ</title>
+<!-- スタイル/スクリプト変更時はこのv番号をインクリメントする運用(キャッシュバスティング) -->
+<link rel="stylesheet" href="style.css?v=8">
+</head>
+<body>
+  <header class="app-header">
+    <h1>モデル当てクイズ</h1>
+    <nav class="top-nav">
+      <button id="nav-quiz" class="nav-btn active" type="button">クイズ</button>
+      <button id="nav-playground" class="nav-btn" type="button">フリースペース</button>
+    </nav>
+  </header>
+
+  <main id="app" class="app-main">
+
+    <!-- 画面1: ジャンル選択 -->
+    <section id="screen-genre" class="screen">
+      <h2 class="screen-title">ジャンルを選んでね</h2>
+      <div id="genre-list" class="genre-list">
+        <!-- ジャンルボタンはJSで動的に挿入 -->
+      </div>
+      <div id="prompt-template-list" class="prompt-template-list">
+        <!-- ジャンル選択時、そのジャンルのお題一覧(ラジオボタン)をJSで動的に挿入 -->
+      </div>
+      <div class="genre-actions">
+        <button id="btn-random" class="btn btn-secondary" type="button">🎲 ランダム</button>
+      </div>
+      <div class="custom-prompt-block">
+        <p class="settings-label">または自由入力でお題を決める</p>
+        <textarea id="custom-prompt-input" class="custom-prompt-textarea" placeholder="お題を自由に入力してください(入力するとジャンル選択より優先されます)"></textarea>
+      </div>
+      <details class="advanced-settings">
+        <summary>詳細設定(モデルを指定する)</summary>
+        <div class="settings-block">
+          <p class="settings-label">回答モデルを選ぶ(未選択ならランダム自動選択、選ぶ場合は2〜4件)</p>
+          <div id="answer-model-list" class="model-checkbox-list"></div>
+          <p id="model-selection-warning" class="settings-note warning-note hidden">
+            ※比較するため、回答モデルは2件以上選択してください(1件だけだとクイズを開始できません)。
+          </p>
+          <p class="settings-note">
+            ※単価はus-east-1リージョンでの参考値です(2026-08-24時点でAWS公式ページと突き合わせ済み)。各モデル横の「Global」「Geo」「in-region」は実際の呼び出し方式を示します。同じベンダーでもモデルによって対応する呼び出し方式・料金が異なります。リージョンやプロファイルが異なると料金も変わり、その後変更されている可能性もあります。正確な最新料金は必ず
+            <a href="https://aws.amazon.com/jp/bedrock/pricing/" target="_blank" rel="noopener noreferrer">AWS Bedrock公式料金ページ</a>
+            でご確認ください。
+          </p>
+        </div>
+        <div class="settings-block">
+          <p class="settings-label">解説モデルを選ぶ</p>
+          <select id="quiz-master-select" class="model-select"></select>
+        </div>
+        <div class="settings-block">
+          <p class="settings-label">回答の長さを選ぶ</p>
+          <select id="max-output-tokens-select" class="model-select">
+            <option value="" selected>制限なし</option>
+            <option value="150">短め(目安150字程度)</option>
+            <option value="400">標準(目安400字程度)</option>
+            <option value="800">長め(目安800字程度)</option>
+          </select>
+          <p class="settings-note">
+            ※モデルによって回答の長さの傾向が異なるため、短め/長めを選択すると各モデルの個性(長さの傾向)が分かりにくくなることがあります
+          </p>
+        </div>
+      </details>
+      <div class="start-actions">
+        <button id="btn-start" class="btn btn-primary" type="button" disabled>クイズ開始</button>
+      </div>
+    </section>
+
+    <!-- 画面2: ローディング -->
+    <section id="screen-loading" class="screen hidden">
+      <div class="spinner" aria-label="読み込み中"></div>
+      <p class="loading-text" id="loading-text">読み込み中...</p>
+    </section>
+
+    <!-- 画面3: お題+回答表示 -->
+    <section id="screen-quiz" class="screen hidden">
+      <div class="prompt-box">
+        <p class="prompt-label">お題</p>
+        <p id="prompt-text" class="prompt-text"></p>
+      </div>
+
+      <div id="answers-grid" class="answers-grid">
+        <!-- 回答カードはJSで動的に挿入 -->
+      </div>
+
+      <div class="quiz-footer">
+        <p class="settings-note">
+          ※単価はus-east-1リージョンでの参考値です(2026-08-24時点でAWS公式ページと突き合わせ済み)。各モデル横の「Global」「Geo」「in-region」は実際の呼び出し方式を示します。同じベンダーでもモデルによって対応する呼び出し方式・料金が異なります。リージョンやプロファイルが異なると料金も変わり、その後変更されている可能性もあります。正確な最新料金は必ず
+          <a href="https://aws.amazon.com/jp/bedrock/pricing/" target="_blank" rel="noopener noreferrer">AWS Bedrock公式料金ページ</a>
+          でご確認ください。
+        </p>
+        <div class="quiz-actions">
+          <button id="btn-reveal" class="btn btn-primary" type="button">正解を見る</button>
+          <button id="btn-restart" class="btn btn-secondary" type="button">もう一度</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 画面4: フリースペース(単発チャット) -->
+    <section id="screen-playground" class="screen hidden">
+      <h2 class="screen-title">フリースペース</h2>
+      <div id="playground-model-list" class="playground-model-grid">
+        <!-- モデルカードはJSで動的に挿入 -->
+      </div>
+      <p class="settings-note">
+        ※単価はus-east-1リージョンでの参考値です(2026-08-24時点でAWS公式ページと突き合わせ済み)。各モデル横の「Global」「Geo」「in-region」は実際の呼び出し方式を示します。同じベンダーでもモデルによって対応する呼び出し方式・料金が異なります。リージョンやプロファイルが異なると料金も変わり、その後変更されている可能性もあります。正確な最新料金は必ず
+        <a href="https://aws.amazon.com/jp/bedrock/pricing/" target="_blank" rel="noopener noreferrer">AWS Bedrock公式料金ページ</a>
+        でご確認ください。
+      </p>
+      <p id="playground-selected-model" class="settings-label"></p>
+      <textarea id="playground-prompt-input" class="playground-prompt-area" placeholder="プロンプトを入力してください"></textarea>
+      <div class="quiz-actions">
+        <button id="btn-playground-send" class="btn btn-primary" type="button" disabled>送信</button>
+      </div>
+      <div id="playground-result" class="playground-result hidden"></div>
+    </section>
+
+  </main>
+
+  <script src="app.js?v=8"></script>
+</body>
+</html>
