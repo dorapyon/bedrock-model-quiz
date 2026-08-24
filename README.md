@@ -48,6 +48,17 @@ cp .env.example .env
 
 `http://localhost:8000` をブラウザで開く。
 
+### 停止方法
+
+起動したターミナルで `Ctrl + C` を押す。
+
+バックグラウンドで起動した場合など、そのターミナルが手元にない場合は以下でプロセスを止める:
+
+```bash
+lsof -i :8000 -sTCP:LISTEN   # PIDを確認
+kill <PID>
+```
+
 ## テスト
 
 ```bash
